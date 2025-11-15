@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Residence } from '@/types/residence';
+import { Residence } from '@/data/residences';
 
 // Fix for default marker icons in Leaflet
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
@@ -29,9 +29,10 @@ const ResidenceMap = ({ residence, height = "400px" }: ResidenceMapProps) => {
 
     // ESI Rabat coordinates
     const esiCoords: [number, number] = [33.9799, -6.8490];
+    const residenceCoords: [number, number] = [residence.coordinates.lat, residence.coordinates.lng];
 
     // Initialize map
-    const map = L.map(mapRef.current).setView(residence.coordinates, 14);
+    const map = L.map(mapRef.current).setView(residenceCoords, 14);
     mapInstanceRef.current = map;
 
     // Add tile layer
@@ -42,7 +43,7 @@ const ResidenceMap = ({ residence, height = "400px" }: ResidenceMapProps) => {
 
     // Custom icon for ESI
     const esiIcon = L.divIcon({
-      html: '<div style="background-color: #ef4444; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">ESI</div>',
+      html: '<div style="background-color: #ef4444; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 10px;">ESI</div>',
       className: 'custom-div-icon',
       iconSize: [32, 32],
       iconAnchor: [16, 16],
@@ -62,13 +63,13 @@ const ResidenceMap = ({ residence, height = "400px" }: ResidenceMapProps) => {
       .bindPopup('<strong>ESI Rabat</strong><br/>École Supérieure d\'Informatique');
 
     // Add residence marker
-    L.marker(residence.coordinates, { icon: residenceIcon })
+    L.marker(residenceCoords, { icon: residenceIcon })
       .addTo(map)
-      .bindPopup(`<strong>${residence.name}</strong><br/>${residence.address}<br/><em>${residence.distanceFromESI} km de l'ESI</em>`)
+      .bindPopup(`<strong>${residence.name}</strong><br/>${residence.address}`)
       .openPopup();
 
     // Draw line between ESI and residence
-    L.polyline([esiCoords, residence.coordinates], {
+    L.polyline([esiCoords, residenceCoords], {
       color: '#2563eb',
       weight: 3,
       opacity: 0.6,
@@ -76,7 +77,7 @@ const ResidenceMap = ({ residence, height = "400px" }: ResidenceMapProps) => {
     }).addTo(map);
 
     // Fit bounds to show both markers
-    const bounds = L.latLngBounds([esiCoords, residence.coordinates]);
+    const bounds = L.latLngBounds([esiCoords, residenceCoords]);
     map.fitBounds(bounds, { padding: [50, 50] });
 
     return () => {

@@ -1,59 +1,27 @@
 import { useState } from "react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import Filters, { FilterValues } from "@/components/Filters";
 import ResidenceCard from "@/components/ResidenceCard";
 import { residences } from "@/data/residences";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Building2 } from "lucide-react";
+import { Building2, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 const Residences = () => {
-  const { t } = useLanguage();
-  const [filters, setFilters] = useState<FilterValues>({
-    search: "",
-    maxDistance: "all",
-    maxPrice: "all",
-    roomType: "all",
-    amenity: "all",
-  });
+  const { t, language } = useLanguage();
+  const [searchQuery, setSearchQuery] = useState("");
 
   const filteredResidences = residences.filter((residence) => {
-    // Search filter
-    if (filters.search && 
-        !residence.name.toLowerCase().includes(filters.search.toLowerCase()) &&
-        !residence.nameAr.includes(filters.search)) {
-      return false;
-    }
-
-    // Distance filter
-    if (filters.maxDistance !== "all" && 
-        residence.distanceFromESI > parseFloat(filters.maxDistance)) {
-      return false;
-    }
-
-    // Price filter
-    if (filters.maxPrice !== "all" && 
-        residence.priceRange.min > parseFloat(filters.maxPrice)) {
-      return false;
-    }
-
-    // Room type filter
-    if (filters.roomType !== "all") {
-      const hasRoomType = residence.roomTypes.some(room => 
-        room.type.toLowerCase().includes(filters.roomType)
-      );
-      if (!hasRoomType) return false;
-    }
-
-    // Amenity filter
-    if (filters.amenity !== "all") {
-      const hasAmenity = residence.amenities.some(amenity => 
-        amenity.icon.includes(filters.amenity)
-      );
-      if (!hasAmenity) return false;
-    }
-
-    return true;
+    if (!searchQuery) return true;
+    
+    const query = searchQuery.toLowerCase();
+    return (
+      residence.name.toLowerCase().includes(query) ||
+      residence.nameAr.includes(query) ||
+      residence.address.toLowerCase().includes(query) ||
+      residence.addressAr.includes(query) ||
+      residence.city.toLowerCase().includes(query)
+    );
   });
 
   return (
@@ -77,9 +45,18 @@ const Residences = () => {
           </p>
         </div>
 
-        {/* Filters */}
-        <div className="mb-8 animate-fade-in">
-          <Filters onFilterChange={setFilters} />
+        {/* Search */}
+        <div className="mb-8 animate-fade-in max-w-xl">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder={t("Rechercher une résidence...", "ابحث عن إقامة...")}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 h-12"
+            />
+          </div>
         </div>
 
         {/* Results Count */}
